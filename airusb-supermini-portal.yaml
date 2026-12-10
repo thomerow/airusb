@@ -1,0 +1,8 @@
+# AirUSB for the ESP32-S3 Super Mini (see airusb-supermini.yaml), with Wi-Fi set
+# up through a hotspot and captive portal instead of secrets.yaml. See wifi-portal.yaml.
+# Recommended for the Super Mini: its only USB port becomes the USB host after
+# flashing, so a wrong Wi-Fi password in secrets.yaml could only be fixed by
+# reflashing with BOOT held down.
+packages:
+  base: !include airusb-supermini.yaml
+  wifi_portal: !include wifi-portal.yaml

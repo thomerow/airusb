@@ -18,7 +18,10 @@ advertises itself over mDNS as `_usbip._tcp`.
 - Or an **ESP32-S3 Super Mini** (4 MB flash, 2 MB PSRAM): use
   `airusb-supermini.yaml` instead. Its single USB-C port is the USB host, so you
   flash it first, then plug the device in through a USB-C OTG adapter and
-  power the board from its 5V pin.
+  power the board from its 5V pin. Consider `airusb-supermini-portal.yaml`
+  (see [Wi-Fi setup through a hotspot](#wi-fi-setup-through-a-hotspot)): once
+  the port is the USB host, a wrong Wi-Fi password can only be fixed by
+  reflashing with BOOT held down.
 - A USB-A female socket (breakout board or salvaged).
 - A 5 V supply that can power the board and the device's USB bus (≥1 A
   recommended). Printers have their own mains supply and draw little from VBUS.
@@ -62,6 +65,35 @@ configuration uses QIO flash at 80 MHz, which needs a new bootloader.
 When the board is online, it appears as `airusb-XXXXXX.local`, where XXXXXX is
 the end of its MAC address. Open `http://airusb-XXXXXX.local/` for the
 ESPHome status page (uptime, Wi-Fi signal, restart, USB port power).
+
+## Wi-Fi setup through a hotspot
+
+Instead of building the Wi-Fi credentials into the firmware, you can set the
+network up from a phone. This suits the Super Mini (no serial console once it
+runs), boards you build for someone else, and moving a board to another
+network without reflashing. Use the `-portal` variant of your board's config:
+
+```sh
+cp secrets.example.yaml secrets.yaml      # set ota_password and ap_password; Wi-Fi entries can stay as they are
+esphome run airusb-supermini-portal.yaml  # or airusb-portal.yaml for a dev board
+```
+
+Without a stored network the board opens a hotspot named `airusb-XXXXXX`
+right after boot. Join it with the `ap_password` from `secrets.yaml`; the setup
+page opens by itself, or go to `http://192.168.4.1`. Pick your 2.4 GHz network
+and enter its password. The board stores the credentials in flash, joins the
+network and turns the hotspot off.
+
+- The stored credentials survive OTA updates. (ESPHome ties credentials
+  entered on the setup page to the config hash when the YAML has its own
+  network; the `-portal` configs have none.)
+- If the network is gone for 90 s, the hotspot comes back so you can pick
+  another one. The board keeps retrying meanwhile and rejoins on its own when
+  the network returns.
+- An existing board can switch over with an OTA update to the `-portal`
+  config. It then has no network and opens the hotspot.
+- Firmware upload through the web page is only accepted while the hotspot is
+  active, so it can't be used from your home network without the OTA password.
 
 ## Use it from Windows (usbip-win2)
 

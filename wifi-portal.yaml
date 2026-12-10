@@ -1,0 +1,27 @@
+# Wi-Fi setup through a hotspot instead of credentials in secrets.yaml.
+# Not a device config on its own: the *-portal.yaml files add it to a board config.
+#
+# The built-in network is removed, so the board starts without one and opens a
+# hotspot named after the device (airusb-XXXXXX). Join it, pick a network on the
+# captive portal page (http://192.168.4.1) and the board stores it in flash.
+# With no network in the YAML, ESPHome keeps the stored credentials under a fixed
+# key, so they survive OTA updates. If a network were configured here, the stored
+# credentials would be tied to the config hash and lost on the next config change.
+#
+# If the stored network is unreachable, the hotspot comes back after 90 s while
+# the board keeps retrying, so it rejoins on its own when the router returns.
+wifi:
+  ssid: !remove
+  password: !remove
+  ap:
+    # WPA2 password of the hotspot. Without one, anyone in range could move an
+    # offline board to their own network.
+    password: !secret ap_password
+
+captive_portal:
+
+web_server:
+  # captive_portal brings in firmware upload over HTTP (POST /update), which the
+  # OTA password does not protect. With this, uploads are only accepted while the
+  # setup hotspot is active, not from the home network.
+  ota: false

@@ -1,0 +1,5 @@
+# AirUSB for an ESP32-S3 dev board (see airusb.yaml), with Wi-Fi set up through
+# a hotspot and captive portal instead of secrets.yaml. See wifi-portal.yaml.
+packages:
+  base: !include airusb.yaml
+  wifi_portal: !include wifi-portal.yaml
